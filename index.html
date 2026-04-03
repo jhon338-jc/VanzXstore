@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VanzXstore</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #06090e; 
+            --card-bg: #0f141d;
+            --accent-blue: #4bd5ff;
+            --accent-red: #ff3333;
+            --text-main: #ffffff;
+            --text-sub: #8a93a6;
+            --border-tech: #2a4b6e;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'Rajdhani', sans-serif;
+            display: flex;
+            justify-content: center;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            min-height: 100vh;
+            background-color: var(--bg-color);
+            position: relative;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+            display: none; 
+            padding-bottom: 40px; 
+            background-image: radial-gradient(circle at 50% 0%, rgba(42, 75, 110, 0.15), transparent 60%);
+        }
+
+        /* --- LOADING SCREEN --- */
+        #loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background-color: var(--bg-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .loader {
+            width: 50px;
+            height: 50px;
+            border: 4px solid var(--border-tech);
+            border-top: 4px solid var(--accent-blue);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        .loading-text {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            color: var(--accent-blue);
+            letter-spacing: 2px;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes pulse { 0% { opacity: 0.5; } 50% { opacity: 1; } 100% { opacity: 0.5; } }
+
+        /* --- USERNAME MODAL --- */
+        #username-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background-color: rgba(6, 9, 14, 0.95);
+            display: none; 
+            justify-content: center;
+            align-items: center;
+            z-index: 9000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid var(--border-tech);
+            text-align: center;
+            width: 85%;
+            max-width: 320px;
+            box-shadow: 0 0 20px rgba(75, 213, 255, 0.2);
+        }
+
+        .modal-content h3 {
+            font-family: 'Orbitron', sans-serif;
+            color: var(--accent-blue);
+            margin-bottom: 15px;
+            letter-spacing: 1px;
+        }
+
+        .modal-content input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            background-color: var(--bg-color);
+            border: 1px solid var(--border-tech);
+            color: var(--text-main);
+            border-radius: 8px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1rem;
+            outline: none;
+            text-align: center;
+        }
+
+        .modal-content input:focus {
+            border-color: var(--accent-blue);
+        }
+
+        .modal-content button {
+            background-color: var(--accent-blue);
+            color: #000;
+            border: none;
+            padding: 12px;
+            border-radius: 8px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            width: 100%;
+            transition: 0.2s;
+        }
+
+        .modal-content button:active {
+            transform: scale(0.95);
+        }
+
+        /* --- HEADER --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid var(--border-tech);
+            background-color: rgba(6, 9, 14, 0.95);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .header-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .user-icon {
+            color: var(--accent-blue);
+            font-size: 1.4rem;
+        }
+
+        /* --- MAIN CONTENT --- */
+        main {
+            padding: 15px;
+        }
+
+        /* User Card */
+        .user-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-tech);
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px; 
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .user-card-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--accent-blue);
+            background-color: #0b101a; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .user-card-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .user-card-info h4 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.65rem;
+            color: #d4af37; 
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 3px;
+        }
+
+        .user-card-info h2 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .user-card-info p {
+            font-size: 0.8rem;
+            color: var(--text-sub);
+        }
+
+        .role-badge {
+            margin-left: auto;
+            background-color: #1e2433;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border: 1px solid var(--border-tech);
+            color: #fff;
+        }
+
+        /* --- ANNOUNCEMENT MARQUEE --- */
+        .announcement-box {
+            background-color: rgba(42, 75, 110, 0.1);
+            border: 1px solid var(--border-tech);
+            border-radius: 8px;
+            padding: 10px 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .announcement-box i {
+            color: var(--accent-blue);
+            font-size: 1rem;
+            animation: pulse 2s infinite;
+        }
+
+        .announcement-box marquee {
+            font-size: 0.85rem;
+            color: var(--text-main);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        /* --- JUDUL SECTION --- */
+        .section-title-wrapper {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-bottom: 18px; 
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.1rem;
+            color: var(--text-main);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border: 1px solid var(--border-tech);
+            padding: 6px 20px;
+            border-radius: 6px;
+            background-color: rgba(42, 75, 110, 0.2);
+            box-shadow: 0 0 10px rgba(75, 213, 255, 0.1);
+        }
+
+        /* --- MENU GRID --- */
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px; 
+            margin-bottom: 35px; 
+        }
+
+        .menu-item {
+            background-color: rgba(10, 16, 26, 0.8);
+            border: 1.5px solid var(--border-tech);
+            border-radius: 8px;
+            padding: 12px; 
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .menu-item:active {
+            transform: scale(0.95);
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 15px rgba(75, 213, 255, 0.3);
+        }
+
+        .menu-icon {
+            color: var(--accent-blue);
+            font-size: 1.2rem;
+            width: 38px;
+            height: 38px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid var(--border-tech);
+            border-radius: 6px;
+            background-color: rgba(75, 213, 255, 0.05);
+            flex-shrink: 0;
+        }
+
+        .menu-details {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .item-name {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #e0e0e0;
+            line-height: 1.2;
+            margin-bottom: 3px;
+        }
+
+        .item-price {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            color: var(--accent-red);
+            font-size: 0.95rem;
+        }
+
+        /* --- SOSMED BUTTONS --- */
+        .social-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            margin-top: 10px;
+        }
+
+        .sosmed-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 15px;
+            border-radius: 8px;
+            text-decoration: none;
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid transparent;
+            transition: 0.2s;
+        }
+
+        .sosmed-btn.wa {
+            background-color: rgba(37, 211, 102, 0.1);
+            border-color: #25D366;
+            color: #25D366;
+        }
+
+        .sosmed-btn.tt {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-color: #fff;
+            color: #fff;
+        }
+        
+        .sosmed-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* --- FOOTER --- */
+        footer {
+            text-align: center;
+            margin-top: 10px;
+            padding-top: 20px;
+            border-top: 1px dashed var(--border-tech);
+            color: var(--text-sub);
+            font-size: 0.75rem;
+        }
+
+        footer span {
+            color: var(--accent-blue);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+        }
+        
+        .dev-credit {
+            color: var(--accent-blue);
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            font-size: 0.85rem;
+            margin-top: 8px;
+            margin-bottom: 8px;
+            letter-spacing: 1px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div id="loading-screen">
+        <div class="loader"></div>
+        <div class="loading-text">SYSTEM LOADING...</div>
+    </div>
+
+    <div id="username-modal">
+        <div class="modal-content">
+            <h3>ENTER USERNAME</h3>
+            <input type="text" id="username-input" placeholder="Masukkan Nama Lu..." autocomplete="off">
+            <button id="save-username-btn">LANJUT</button>
+        </div>
+    </div>
+
+    <div class="app-container" id="main-app">
+        
+        <header>
+            <div class="header-title">VanzXstore</div>
+            <div class="user-icon">
+                <i class="fas fa-user-circle"></i>
+            </div>
+        </header>
+
+        <main>
+            <div class="user-card">
+                <div class="user-card-icon">
+                    <img src="logo.png" alt="Logo">
+                </div>
+                <div class="user-card-info">
+                    <h4>Welcome to VanzXstore</h4>
+                    <p>Owner : Vanz</p>
+                    <h2 id="display-username">Guest</h2>
+                </div>
+                <div class="role-badge">Member</div>
+            </div>
+
+            <div class="announcement-box">
+                <i class="fas fa-broadcast-tower"></i>
+                <marquee scrollamount="4">STATUS SERVER: ONLINE | Update Mod & Stabilizer terbaru rilis hari ini. Gunakan dengan bijak!</marquee>
+            </div>
+
+            <div class="section-title-wrapper">
+                <div class="section-title">CHEAT LIST</div>
+            </div>
+            
+            <div class="menu-grid">
+                <div class="menu-item">
+                    <div class="menu-icon"><i class="fas fa-crosshairs"></i></div>
+                    <div class="menu-details">
+                        <span class="item-name">Aim lock hs</span>
+                        <span class="item-price">15k</span>
+                    </div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-icon"><i class="fas fa-bullseye"></i></div>
+                    <div class="menu-details">
+                        <span class="item-name">Aim lock dada</span>
+                        <span class="item-price">20k</span>
+                    </div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-icon"><i class="fas fa-crosshairs"></i></div>
+                    <div class="menu-details">
+                        <span class="item-name">Aim lock head</span>
+                        <span class="item-price">30k</span>
+                    </div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-icon"><i class="fas fa-chart-line"></i></div>
+                    <div class="menu-details">
+                        <span class="item-name">Easy drag hs</span>
+                        <span class="item-price">35k</span>
+                    </div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-icon"><i class="fas fa-cog"></i></div>
+                    <div class="menu-details">
+                        <span class="item-name">Mod setting lite</span>
+                        <span class="item-price">5k</span>
+                    </div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-icon"><i class="fas fa-chart-bar"></i></div>
+                    <div class="menu-details">
+                        <span class="item-name">Mod setting elite</span>
+                        <span class="item-price">10k</span>
+                    </div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-icon"><i class="fas fa-broadcast-tower"></i></div>
+                    <div class="menu-details">
+                        <span class="item-name">Mod setting high</span>
+                        <span class="item-price">20k</span>
+                    </div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-icon"><i class="fas fa-crown"></i></div>
+                    <div class="menu-details">
+                        <span class="item-name">Mod setting ultra</span>
+                        <span class="item-price">30k</span>
+                    </div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-icon"><i class="fas fa-sliders-h"></i></div>
+                    <div class="menu-details">
+                        <span class="item-name">Stabilizer TT 55%</span>
+                        <span class="item-price">45k</span>
+                    </div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-icon"><i class="fas fa-sliders-h"></i></div>
+                    <div class="menu-details">
+                        <span class="item-name">Stabilizer VIP all TT</span>
+                        <span class="item-price">55k</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-title-wrapper">
+                <div class="section-title">JASA VANZ</div>
+            </div>
+
+            <div class="menu-grid">
+                <div class="menu-item">
+                    <div class="menu-icon"><i class="fas fa-phone-alt"></i></div>
+                    <div class="menu-details">
+                        <span class="item-name">Jasbug nomer</span>
+                        <span class="item-price">1k</span>
+                    </div>
+                </div>
+                <div class="menu-item">
+                    <div class="menu-icon"><i class="fas fa-users"></i></div>
+                    <div class="menu-details">
+                        <span class="item-name">Jasbug grub</span>
+                        <span class="item-price">1k</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="social-container">
+                <a href="https://wa.me/6285136643062" target="_blank" class="sosmed-btn wa">
+                    <i class="fab fa-whatsapp"></i> WhatsApp
+                </a>
+                <a href="https://www.tiktok.com/@whtsp_vnz?_r=1&_t=ZS-95EAXTcM17E" target="_blank" class="sosmed-btn tt">
+                    <i class="fab fa-tiktok"></i> TikTok
+                </a>
+            </div>
+
+            <footer>
+                <p>Protected by <span>VanzXstore</span> System</p>
+                <p class="dev-credit">DEV BY JHON338</p>
+                <p>© 2026 All Rights Reserved</p>
+            </footer>
+
+        </main>
+    </div>
+
+    <script>
+        window.addEventListener('load', function() {
+            // Loading 5 Detik
+            setTimeout(function() {
+                document.getElementById('loading-screen').style.display = 'none';
+                
+                // Cek apakah username udah pernah disave
+                let savedUsername = localStorage.getItem('vanzx_username');
+                
+                if(savedUsername) {
+                    // Kalo udah ada, langsung tampilkan nama dan buka aplikasi
+                    document.getElementById('display-username').innerText = savedUsername;
+                    showMainApp();
+                } else {
+                    // Kalo belum ada, tampilkan popup kotak pengisian username
+                    document.getElementById('username-modal').style.display = 'flex';
+                }
+            }, 5000); 
+
+            // Tombol simpan username diklik
+            document.getElementById('save-username-btn').addEventListener('click', function() {
+                let inputName = document.getElementById('username-input').value.trim();
+                
+                if(inputName !== "") {
+                    // Save ke storage HP
+                    localStorage.setItem('vanzx_username', inputName);
+                    // Ganti teks Guest jadi nama
+                    document.getElementById('display-username').innerText = inputName;
+                    // Tutup modal
+                    document.getElementById('username-modal').style.display = 'none';
+                    // Buka aplikasi
+                    showMainApp();
+                } else {
+                    alert("Isi username dulu bang!");
+                }
+            });
+
+            // Fungsi buat memunculkan aplikasi
+            function showMainApp() {
+                const appContainer = document.getElementById('main-app');
+                appContainer.style.display = 'block';
+                appContainer.animate([
+                    { opacity: 0, transform: 'scale(0.98)' },
+                    { opacity: 1, transform: 'scale(1)' }
+                ], {
+                    duration: 400,
+                    easing: 'ease-out'
+                });
+            }
+        });
+    </script>
+</body>
+</html>
